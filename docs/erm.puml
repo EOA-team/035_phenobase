@@ -232,9 +232,9 @@ note as N1
   Upload rows carry: id and mode (insert | update | delete).
   id column: row address for update / delete;
   ignored on insert — DB auto-increment assigns it.
-  Lineage (creator_id / created_at / updater_id /
+  Ownership (creator_id / created_at / updater_id /
   updated_at) is set AUTOMATICALLY on every insert
-  by DataLineageBase (src/models/base.py) —
+  by DataOwnershipBase (src/models/base.py) —
   drawn here without FK edges.
 end note
 

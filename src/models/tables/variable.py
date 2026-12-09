@@ -2,7 +2,7 @@
 
 from sqlmodel import TEXT, Field, SQLModel
 
-from src.models.base import AutoIncrementBase, DataLineageBase, Delete, Insert, Update
+from src.models.base import AutoIncrementBase, DataOwnershipBase, Delete, Insert, Update
 
 
 class VariableBase(SQLModel):
@@ -31,7 +31,7 @@ class VariableDelete(Delete):
     """For deleting a Variable, only the id is needed."""
 
 
-class Variable(AutoIncrementBase, DataLineageBase, VariableBase, table=True):
+class Variable(AutoIncrementBase, DataOwnershipBase, VariableBase, table=True):
     """SQLModel model for the variables table."""
 
     __tablename__ = "variables"

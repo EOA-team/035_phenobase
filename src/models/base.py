@@ -68,8 +68,8 @@ class AutoIncrementBase(SQLModel):
     id: int | None = Field(default=None, sa_type=BIGINT, primary_key=True)
 
 
-class DataLineageBase(SQLModel):
-    """Base SQL model for data lineage information."""
+class DataOwnershipBase(SQLModel):
+    """Base SQL model for data ownership information."""
 
     creator_id: int = Field(foreign_key="users.id", sa_type=BIGINT)
     created_at: datetime | None = Field(

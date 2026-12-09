@@ -2,7 +2,7 @@
 
 from sqlmodel import TEXT, Field, SQLModel
 
-from src.models.base import AutoIncrementBase, DataLineageBase, Delete, Insert, Update
+from src.models.base import AutoIncrementBase, DataOwnershipBase, Delete, Insert, Update
 
 
 class UnitBase(SQLModel):
@@ -31,7 +31,7 @@ class UnitDelete(Delete):
     """For deleting a Unit, only the id is needed."""
 
 
-class Unit(AutoIncrementBase, DataLineageBase, UnitBase, table=True):
+class Unit(AutoIncrementBase, DataOwnershipBase, UnitBase, table=True):
     """SQLModel model for the unit table."""
 
     __tablename__ = "units"

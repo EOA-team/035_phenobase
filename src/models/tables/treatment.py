@@ -2,7 +2,7 @@
 
 from sqlmodel import TEXT, Field, SQLModel
 
-from src.models.base import AutoIncrementBase, DataLineageBase, Delete, Insert, Update
+from src.models.base import AutoIncrementBase, DataOwnershipBase, Delete, Insert, Update
 
 
 class TreatmentBase(SQLModel):
@@ -31,7 +31,7 @@ class TreatmentDelete(Delete):
     """For deleting a Treatment, only the id is needed."""
 
 
-class Treatment(AutoIncrementBase, DataLineageBase, TreatmentBase, table=True):
+class Treatment(AutoIncrementBase, DataOwnershipBase, TreatmentBase, table=True):
     """SQLModel model for the treatment table."""
 
     __tablename__ = "treatments"

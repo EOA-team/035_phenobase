@@ -2,7 +2,7 @@
 
 from sqlmodel import TEXT, Field, SQLModel
 
-from src.models.base import AutoIncrementBase, DataLineageBase, Delete, Insert, Update
+from src.models.base import AutoIncrementBase, DataOwnershipBase, Delete, Insert, Update
 
 
 class CropTypeBase(SQLModel):
@@ -31,7 +31,7 @@ class CropTypeDelete(Delete):
     """For deleting a CropType, only the id is needed."""
 
 
-class CropType(AutoIncrementBase, DataLineageBase, CropTypeBase, table=True):
+class CropType(AutoIncrementBase, DataOwnershipBase, CropTypeBase, table=True):
     """SQLModel model for the crop_type table."""
 
     __tablename__ = "crop_types"
