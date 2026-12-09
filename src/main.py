@@ -78,10 +78,11 @@ def api_key_hash_pair() -> APIKeyHashRead:
 
 
 @app.get(
-    "/data/{table_name}",
+    "/data/export/table/{table_name}",
     dependencies=[
         Depends(allow_roles(UserRole.reader, UserRole.writer, UserRole.admin))
     ],
+    tags=["Export"],
 )
 def get_table_data(
     table_name: UploadTables,
@@ -112,10 +113,11 @@ def get_table_data(
 
 
 @app.get(
-    "/data/upload-template/{table_name}",
+    "/data/export/template/{table_name}",
     dependencies=[
         Depends(allow_roles(UserRole.reader, UserRole.writer, UserRole.admin))
     ],
+    tags=["Export"],
 )
 def get_upload_template(
     table_name: UploadTables,
@@ -129,7 +131,7 @@ def get_upload_template(
     )
 
 
-@app.post("/data/upload/{table_name}")
+@app.post("/data/upload/csv/{table_name}", tags=["Upload"])
 def upload_file(
     table_name: UploadTables,
     upload_file: UploadFile,
