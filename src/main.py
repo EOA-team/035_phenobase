@@ -5,11 +5,18 @@ Docstring for src.main
 from typing import Annotated
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Response, UploadFile
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, UploadFile
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session
 
 from src.auth import allow_roles, generate_api_key_hash_pair, get_current_user
-from src.db_operations import get_db_table, table_is_empty, write_to_database
+from src.db_operations import (
+    IdNotFoundError,
+    get_db_table,
+    table_is_empty,
+    write_to_database,
+)
 from src.db_session import get_db_session
 from src.models.registry import UploadTables
 from src.models.tables.user import APIKeyHashRead, UserRead, UserRole, User
@@ -20,7 +27,7 @@ from src.utils.api_utils import (
     validate_uploaded_file,
 )
 from src.utils.log_utils import write_logfile
-from src.validation import validate_file_content
+from src.validation import UploadValidationError, validate_file_content
 
 load_dotenv()
 
@@ -29,6 +36,55 @@ app = FastAPI(
     title="Phenobase API",
     description="API allows you to interact with the Phenobase Data Platform",
 )
+
+
+@app.exception_handler(UploadValidationError)
+async def upload_validation_exception_handler(
+    request: Request, exc: UploadValidationError
+):
+    """Returns all row validation errors as structured JSON."""
+    return JSONResponse(
+        status_code=422,
+        content={
+            "message": str(exc),
+            "total_entries": exc.total_entries,
+            "failed_entries": exc.failed_entries,
+            "errors": exc.errors,
+        },
+    )
+
+
+@app.exception_handler(IdNotFoundError)
+async def id_not_found_exception_handler(request: Request, exc: IdNotFoundError):
+    """Returns details when update/delete targets a non-existent id."""
+    return JSONResponse(
+        status_code=404,
+        content={
+            "message": str(exc),
+            "table": exc.table,
+            "id": exc.id,
+        },
+    )
+
+
+@app.exception_handler(ValueError)
+async def value_error_exception_handler(request: Request, exc: ValueError):
+    """Returns details for invalid values (e.g. unreadable CSV files)."""
+    return JSONResponse(status_code=400, content={"message": str(exc)})
+
+
+@app.exception_handler(IntegrityError)
+async def integrity_error_exception_handler(
+    request: Request, exc: IntegrityError
+):
+    """Returns details when a row violates database constraints (e.g. duplicates)."""
+    return JSONResponse(
+        status_code=409,
+        content={
+            "message": "Database constraint violation",
+            "detail": str(exc.orig),
+        },
+    )
 
 
 @app.get("/")

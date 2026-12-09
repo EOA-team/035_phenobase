@@ -9,13 +9,13 @@ from src.models.row_models import UploadRow
 
 
 class UploadValidationError(Exception):
-    def __init__(self, total_entries: int, errors: list[dict], max_shown: int = 20):
+    def __init__(self, total_entries: int, errors: list[dict]):
         self.total_entries = total_entries
         self.errors = errors
         self.failed_entries = len({e["index"] for e in errors})
 
         lines = [f"{self.failed_entries} of {total_entries} entries are invalid:"]
-        for e in errors[:max_shown]:
+        for e in errors:
             lines.append(
                 f"  - index {e['index']}, column '{e['column']}': {e['message']} (got {e['value']!r})"
             )
