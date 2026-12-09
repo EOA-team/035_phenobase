@@ -19,8 +19,6 @@ class UploadValidationError(Exception):
             lines.append(
                 f"  - index {e['index']}, column '{e['column']}': {e['message']} (got {e['value']!r})"
             )
-        if len(errors) > max_shown:
-            lines.append(f"  ... and {len(errors) - max_shown} more errors")
 
         super().__init__("\n".join(lines))
 

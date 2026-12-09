@@ -19,7 +19,7 @@ from src.db_operations import (
 )
 from src.db_session import get_db_session
 from src.models.registry import UploadTables
-from src.models.tables.user import APIKeyHashRead, UserRead, UserRole, User
+from src.models.tables.user import APIKeyHashRead, User, UserRead, UserRole
 from src.parser import parse_csv
 from src.preprocessing import prepare_dataframe
 from src.utils.api_utils import (
@@ -74,9 +74,7 @@ async def value_error_exception_handler(request: Request, exc: ValueError):
 
 
 @app.exception_handler(IntegrityError)
-async def integrity_error_exception_handler(
-    request: Request, exc: IntegrityError
-):
+async def integrity_error_exception_handler(request: Request, exc: IntegrityError):
     """Returns details when a row violates database constraints (e.g. duplicates)."""
     return JSONResponse(
         status_code=409,
