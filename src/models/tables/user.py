@@ -1,12 +1,11 @@
 """SQL Model and Pydantic models for the users table."""
 
 from enum import StrEnum
-from typing import Literal
 
 from pydantic import BaseModel
-from sqlmodel import Field, SQLModel
+from sqlmodel import TEXT, Field, SQLModel
 
-from src.models.base import AutoIncrementBase, Delete, UploadModes
+from src.models.base import AutoIncrementBase, Delete, Insert, Update
 
 
 class UserRole(StrEnum):
@@ -48,27 +47,29 @@ class APIKeyHashRead(BaseModel):
 class UserBase(SQLModel):
     """Base SQL model for the users table."""
 
-    f_account: str | None = Field(default=None, max_length=32, unique=True)
-    firstname: str = Field(max_length=255)
-    lastname: str = Field(max_length=255)
-    status: UserStatus = Field(max_length=32)
-    role: UserRole | None = Field(default=None, max_length=32)
-    email: str = Field(max_length=255)
+    f_account: str | None = Field(default=None, sa_type=TEXT, unique=True)
+    firstname: str = Field(sa_type=TEXT)
+    lastname: str = Field(sa_type=TEXT)
+    status: UserStatus = Field(sa_type=TEXT)
+    role: UserRole | None = Field(default=None, sa_type=TEXT)
+    email: str = Field(sa_type=TEXT)
+    key_hash: str | None = Field(default=None, max_length=64, unique=True)
 
 
-class UserInsert(UserBase):
-    """For inserting a new user. key_hash is provided by the admin."""
-
-    mode: Literal[UploadModes.INSERT]
-    key_hash: str | None = None
+class UserInsert(UserBase, Insert):
+    """For inserting the id is not needed, as it will be auto-generated."""
 
 
-class UserUpdate(UserBase):
-    """For updating an existing user. key_hash is not modifiable."""
+class UserUpdate(Update):
+    """For updating id, mode and at least one mutable field are needed."""
 
-    id: int
-    mode: Literal[UploadModes.UPDATE]
-    key_hash: str | None = None
+    f_account: str | None = Field(default=None, sa_type=TEXT, unique=True)
+    firstname: str | None = Field(default=None, sa_type=TEXT)
+    lastname: str | None = Field(default=None, sa_type=TEXT)
+    status: UserStatus | None = Field(default=None, sa_type=TEXT)
+    role: UserRole | None = Field(default=None, sa_type=TEXT)
+    email: str | None = Field(default=None, sa_type=TEXT)
+    key_hash: str | None = Field(default=None, max_length=64, unique=True)
 
 
 class UserDelete(Delete):
@@ -79,4 +80,3 @@ class User(AutoIncrementBase, UserBase, table=True):
     """SQLModel model for the users table."""
 
     __tablename__ = "users"
-    key_hash: str | None = Field(default=None, max_length=64, unique=True)

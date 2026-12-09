@@ -88,7 +88,9 @@ def get_db_table(session: Session, table_name: UploadTables) -> pd.DataFrame:
     schema = SCHEMA_REGISTRY.get(UploadTables(table_name))
     if schema is None:
         raise ValueError(f"Unsupported table: {table_name}")
-    query = select(schema.table_model)
+    query = select(schema.table_model).order_by(schema.table_model.id)  # type: ignore[attr-defined]
     rows = list(session.exec(query).all())
     df = pd.DataFrame([row.model_dump() for row in rows])
+    if schema.read_order:
+        df = df[schema.read_order]
     return df
